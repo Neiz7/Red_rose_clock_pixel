@@ -8,7 +8,7 @@ Relógio em pixel art com rosas e velas, feito para usar como widget no Notion.
 
 ## Ver o relógio
 
-https://Neiz7/relogio/relogio-rosas.html
+(https://github.com/Neiz7/Red_rose_clock_pixel/blob/main/relogio-rosas.html)
 
 ## Usar no Notion
 
