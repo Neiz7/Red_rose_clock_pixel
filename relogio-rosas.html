@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relógio das rosas</title>
+<style>
+html,body{margin:0;height:100%;background:#191919;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="72" height="92" role="img" aria-label="Relógio em pixel art com rosas e velas"></canvas>
+<script>
+const W=72,H=92,c=document.getElementById('c'),x=c.getContext('2d');
+const P={o:'#1c0d0c',w1:'#3a1d17',g1:'#7a4a1e',g2:'#c08a3e',g3:'#f0c877',f1:'#4a1414',f2:'#5e1a1a',f3:'#74211f',cr:'#f3e3c8',
+r0:'#5c0f18',r1:'#9c1c28',r2:'#cf3540',r3:'#f07a78',l0:'#1f3a22',l1:'#3c6637',l2:'#69934f',wx:'#e9dcc0',ws:'#b9a27c'};
+const px=(a,b,k,w=1,h=1)=>{x.fillStyle=k;x.fillRect(a,b,w,h)};
+const CX=36,CY=37;
+function line(x0,y0,x1,y1,k,t){
+  x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
+  const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;
+  for(;;){px(x0,y0,k,t,t);if(x0===x1&&y0===y1)break;const q=2*e;if(q>=dy){e+=dy;x0+=sx}if(q<=dx){e+=dx;y0+=sy}}
+}
+const ROSE=['..1111..','.123321.','12311221','13122131','12213121','11222211','.112211.','..0110..'];
+function rose(a,b){ROSE.forEach((r,j)=>[...r].forEach((v,i)=>{if(v!=='.')px(a+i,b+j,P['r'+v])}))}
+const LEAF=['.11.','1221','0121','.001'];
+function leaf(a,b,f){LEAF.forEach((r,j)=>[...r].forEach((v,i)=>{if(v!=='.')px(a+(f?3-i:i),b+j,P['l'+v])}))}
+function candle(a,b,h,t){
+  px(a,b,P.wx,4,h);px(a+3,b,P.ws,1,h);px(a,b+2,'#fff4dc',1,3);
+  px(a-2,b+h,P.g2,8,1);px(a-1,b+h+1,P.g1,6,1);px(a-1,b+h,P.g3,2,1);
+  const s=t%2,l=(t%4===3);
+  px(a+1,b-2,'#e0702a',2,2);px(a+1,b-4,'#f7b24a',2,2);px(a+1+s,b-(l?5:6),'#ffe9a3',1,l?1:2);px(a+1,b-2,'#fff2c4',1,1);
+}
+const D={0:'757',1:'262',2:'',};
+const F={'0':[7,5,5,5,7],'1':[2,6,2,2,7],'2':[7,1,7,4,7],'3':[7,1,7,1,7],'4':[5,5,7,1,1],'5':[7,4,7,1,7],'6':[7,4,7,5,7],'7':[7,1,2,2,2],'8':[7,5,7,5,7],'9':[7,5,7,1,7],
+A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],D:[6,5,5,5,6],E:[7,4,6,4,7],F:[7,4,6,4,4],G:[3,4,5,5,3],I:[7,2,2,2,7],J:[1,1,1,5,2],L:[4,4,4,4,7],M:[5,7,7,5,5],N:[6,5,5,5,5],O:[2,5,5,5,2],P:[6,5,6,4,4],Q:[2,5,5,7,3],R:[6,5,6,5,5],S:[3,4,2,1,6],T:[7,2,2,2,2],U:[5,5,5,5,7],V:[5,5,5,5,2],X:[5,5,2,5,5],Z:[7,1,2,4,7],' ':[0,0,0,0,0]};
+function text(s,cx,y,k,z){
+  const w=s.length*4*z-z;let a=Math.round(cx-w/2);
+  for(const ch of s){(F[ch]||F[' ']).forEach((r,j)=>{for(let i=0;i<3;i++)if(r&(4>>i))px(a+i*z,y+j*z,k,z,z)});a+=4*z}
+}
+function base(){
+  for(let j=-29;j<=29;j++)for(let i=-29;i<=29;i++){
+    const d=Math.hypot(i,j);let k=null;
+    if(d<=28.4)k=P.o;
+    if(d<=27.4)k=(i+j<-14)?P.g3:(i+j>14?P.g1:P.g2);
+    if(d<=24.4)k=P.w1;
+    if(d<=23.2)k=P.f2;
+    if(d<=23.2&&i+j<-20)k=P.f1;
+    if(d<=16&&d>15)k=P.f3;
+    if(d<=23.2&&(Math.abs(i)+Math.abs(j))%8===0&&d<15)k=P.f1;
+    if(k)px(CX+i,CY+j,k);
+  }
+  for(let n=0;n<12;n++){const a=n*Math.PI/6,q=n%3===0,r=20;
+    const a0=Math.round(CX+Math.sin(a)*r),b0=Math.round(CY-Math.cos(a)*r);
+    if(q)px(a0-1,b0-1,P.g3,3,3);else px(a0,b0,P.g2,1,1)}
+  px(33,6,P.g2,7,3);px(33,6,P.g3,3,2);px(34,4,P.g3,5,2);px(35,2,P.g2,3,2);px(36,1,P.r2,1,1);
+}
+const DIA=['DOMINGO','SEGUNDA','TERCA','QUARTA','QUINTA','SEXTA','SABADO'],MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+let t=0;
+function draw(){
+  const n=new Date(),h=n.getHours(),m=n.getMinutes(),s=n.getSeconds();
+  x.clearRect(0,0,W,H);base();
+  const ha=((h%12)+m/60)*Math.PI/6,ma=(m+s/60)*Math.PI/30,sa=s*Math.PI/30;
+  line(CX,CY,CX+Math.sin(sa)*17,CY-Math.cos(sa)*17,P.r2,1);
+  line(CX,CY,CX+Math.sin(ma)*16,CY-Math.cos(ma)*16,P.cr,1);
+  line(CX-.5,CY-.5,CX-.5+Math.sin(ha)*10,CY-.5-Math.cos(ha)*10,P.cr,2);
+  px(CX-1,CY-1,P.g3,3,3);px(CX,CY,P.r1);
+  candle(3,46,14,t);candle(65,46,14,t+1);
+  leaf(9,53,0);leaf(23,62,1);leaf(16,50,1);rose(10,56);rose(17,60);
+  leaf(59,53,1);leaf(45,62,0);leaf(52,50,0);rose(54,56);rose(47,60);
+  leaf(29,64,0);leaf(39,64,1);rose(32,61);
+  const z=v=>String(v).padStart(2,'0');
+  text(z(h),25,72,P.g3,2);text(z(m),47,72,P.g3,2);
+  if(s%2===0){px(35,75,P.g3,2,2);px(35,79,P.g3,2,2)}
+  text(DIA[n.getDay()]+' '+n.getDate()+' '+MES[n.getMonth()],36,86,P.ws,1);
+  c.setAttribute('aria-label','Relógio em pixel art: '+z(h)+':'+z(m));
+}
+function fit(){const k=Math.max(1,Math.min(innerWidth/W,innerHeight/H)),d=devicePixelRatio||1,q=Math.max(1,Math.floor(k*d))/d;c.style.width=W*q+'px';c.style.height=H*q+'px'}
+addEventListener('resize',fit);fit();draw();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+setInterval(()=>{if(!calm)t++;draw()},calm?1000:250);
+</script>
+</body>
+</html>
